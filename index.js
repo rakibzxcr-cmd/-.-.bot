@@ -12,7 +12,7 @@ const puppeteer = require('puppeteer');
 
 const TOKEN = process.env.BOT_TOKEN;
 const CHANNEL_USERNAME = process.env.CHANNEL_USERNAME || '@cyber_fxa';
-const CHANNEL_LINK     = process.env.CHANNEL_LINK     || 'https://t.me/cyber_fxa';
+const CHANNEL_LINK     = process.env.CHANNEL_LINK     || 'https://t.me/mafia_cyber_world';
 const FACEBOOK_LINK    = process.env.FACEBOOK_LINK    || 'https://facebook.com/cyber.fxa';
 const BOT_USERNAME     = '@cyber_fxa';
 
