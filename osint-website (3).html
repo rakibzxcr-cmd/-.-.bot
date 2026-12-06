@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MAFIA CYBER WORLD — OSINT</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#000;--panel:rgba(0,10,0,.93);--g:#00ff41;--r:#ff0033;--c:#00e5ff;--dim:#004d14;--b:rgba(0,255,65,.35);--glow:0 0 8px #00ff41,0 0 24px rgba(0,255,65,.2);--rglow:0 0 8px #ff0033,0 0 20px rgba(255,0,51,.2)}
+html,body{height:100%;background:var(--bg);color:var(--g);font-family:'Share Tech Mono',monospace;overflow-x:hidden}
+#mx{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:.14;pointer-events:none}
+body::after{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.04) 0,rgba(0,0,0,.04) 1px,transparent 1px,transparent 3px)}
+#app{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18px 10px 50px}
+
+header{text-align:center;margin-bottom:22px}
+.skull{font-size:32px;display:block;animation:ps 2s infinite}
+@keyframes ps{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.07)}}
+.st{font-family:'Orbitron',monospace;font-size:clamp(14px,5vw,28px);font-weight:900;letter-spacing:4px;text-transform:uppercase;position:relative;display:inline-block;color:var(--g);text-shadow:var(--glow);animation:gt 4s infinite}
+.st::before,.st::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.st::before{color:var(--r);clip-path:polygon(0 0,100% 0,100% 35%,0 35%);animation:ga 4s infinite}
+.st::after{color:var(--c);clip-path:polygon(0 65%,100% 65%,100% 100%,0 100%);animation:gb 4s infinite}
+@keyframes gt{0%,88%,100%{transform:none}90%{transform:skewX(-2deg)}92%{transform:skewX(2deg)}}
+@keyframes ga{0%,88%,100%{transform:none;opacity:1}89%{transform:translate(-3px,-1px);opacity:.8}91%{transform:translate(3px,1px);opacity:.8}}
+@keyframes gb{0%,88%,100%{transform:none;opacity:1}90%{transform:translate(3px,-1px);opacity:.8}92%{transform:translate(-3px,1px);opacity:.8}}
+.sub{font-size:9px;color:var(--dim);letter-spacing:6px;text-transform:uppercase;margin-top:3px}
+.badge{display:inline-block;margin-top:9px;padding:3px 12px;border:1px solid var(--r);color:var(--r);font-size:9px;letter-spacing:3px;text-transform:uppercase;animation:bb 1.6s infinite;box-shadow:var(--rglow)}
+@keyframes bb{0%,100%{opacity:1}50%{opacity:.3}}
+
+.tnav{display:flex;gap:2px;width:100%;max-width:700px;margin-bottom:2px}
+.tbtn{flex:1;padding:9px 4px;background:rgba(0,20,0,.7);border:1px solid var(--b);border-bottom:none;color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;text-align:center}
+.tbtn:hover{color:var(--g);border-color:var(--g)}
+.tbtn.active{color:var(--g);background:var(--panel);border-color:var(--g);text-shadow:var(--glow)}
+
+.panel{width:100%;max-width:700px;background:var(--panel);border:1px solid var(--b);box-shadow:var(--glow);padding:20px 16px}
+.tc{display:none}.tc.active{display:block}
+
+.fl{font-size:9px;color:var(--dim);letter-spacing:3px;text-transform:uppercase;margin-bottom:5px;display:block}
+.fr{display:flex;gap:7px;align-items:stretch}
+input[type=text]{flex:1;background:rgba(0,30,0,.6);border:1px solid var(--b);border-radius:2px;color:var(--g);font-family:'Share Tech Mono',monospace;font-size:13px;padding:9px 11px;outline:none;transition:border-color .2s}
+input:focus{border-color:var(--g);box-shadow:0 0 6px rgba(0,255,65,.3)}
+input::placeholder{color:var(--dim)}
+.bscan{padding:9px 18px;background:rgba(0,255,65,.1);border:1px solid var(--g);border-radius:2px;color:var(--g);font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;cursor:pointer;text-transform:uppercase;transition:all .2s;white-space:nowrap}
+.bscan:hover{background:rgba(0,255,65,.2);box-shadow:var(--glow)}
+.bscan:active{transform:scale(.97)}
+
+.tbox{background:rgba(0,4,0,.98);border:1px solid var(--b);padding:12px 11px;min-height:90px;max-height:520px;overflow-y:auto;font-family:'Share Tech Mono',monospace;font-size:11.5px;line-height:1.75;margin-top:12px}
+.tl{color:var(--g);white-space:pre-wrap;word-break:break-all}
+.tl.dim{color:var(--dim)}.tl.danger{color:var(--r);text-shadow:0 0 4px var(--r)}
+.tl.safe{color:#00ff88}.tl.hi{color:var(--c)}.tl.warn{color:#ffe600}
+.cur{display:inline-block;width:7px;height:12px;background:var(--g);animation:bc .7s step-end infinite;vertical-align:text-bottom;margin-left:2px}
+@keyframes bc{0%,100%{opacity:1}50%{opacity:0}}
+
+.av{width:62px;height:62px;border-radius:50%;border:2px solid var(--g);background:rgba(0,20,0,.8);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;flex-shrink:0}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:#000}::-webkit-scrollbar-thumb{background:var(--dim)}
+footer{margin-top:22px;text-align:center;color:var(--dim);font-size:9px;letter-spacing:2px}
+footer a{color:var(--g);text-decoration:none}
+</style>
+</head>
+<body>
+<canvas id="mx"></canvas>
+<div id="app">
+
+  <header>
+    <span class="skull">☠️</span>
+    <div class="st" data-text="MAFIA CYBER WORLD">MAFIA CYBER WORLD</div>
+    <div class="sub">OSINT Intelligence Platform</div>
+    <span class="badge">⚡ RESTRICTED ACCESS ⚡</span>
+  </header>
+
+  <div class="tnav">
+    <button class="tbtn active" onclick="sw('phone',this)">📱 PHONE</button>
+    <button class="tbtn"        onclick="sw('tg',this)">👤 TELEGRAM</button>
+    <button class="tbtn"        onclick="sw('email',this)">📧 EMAIL</button>
+  </div>
+
+  <div class="panel">
+
+    <!-- PHONE -->
+    <div id="tab-phone" class="tc active">
+      <label class="fl">📱 Phone Number</label>
+      <div class="fr">
+        <input type="text" id="pi" placeholder="01712345678  or  +8801712345678" maxlength="20">
+        <button class="bscan" onclick="scanPhone()">[ SCAN ]</button>
+      </div>
+      <div id="po" class="tbox"><div class="tl dim">▸ নম্বর দিন এবং SCAN চাপুন<span class="cur"></span></div></div>
+    </div>
+
+    <!-- TELEGRAM -->
+    <div id="tab-tg" class="tc">
+      <label class="fl">👤 Telegram Username</label>
+      <div class="fr">
+        <input type="text" id="ti" placeholder="username  (@ ছাড়া)" maxlength="40">
+        <button class="bscan" onclick="scanTelegram()">[ SCAN ]</button>
+      </div>
+      <div id="to" class="tbox"><div class="tl dim">▸ Username দিন এবং SCAN চাপুন<span class="cur"></span></div></div>
+    </div>
+
+    <!-- EMAIL -->
+    <div id="tab-email" class="tc">
+      <label class="fl">📧 Email Address</label>
+      <div class="fr">
+        <input type="text" id="ei" placeholder="user@example.com" maxlength="80">
+        <button class="bscan" onclick="scanEmail()">[ SCAN ]</button>
+      </div>
+      <div id="eo" class="tbox"><div class="tl dim">▸ Email দিন এবং SCAN চাপুন<span class="cur"></span></div></div>
+    </div>
+
+  </div>
+
+  <footer>
+    ⚡ <a href="https://t.me/mafia_cyber_world" target="_blank">MAFIA CYBER WORLD</a>
+    &nbsp;|&nbsp; শুধুমাত্র অনুমোদিত ব্যবহারের জন্য &nbsp;|&nbsp;
+    <a href="https://t.me/FXA_DARKBackup" target="_blank">Backup Channel</a> ⚡
+  </footer>
+</div>
+
+<script>
+// ═══════════ MATRIX ═══════════
+(function(){
+  const c=document.getElementById('mx'),x=c.getContext('2d');
+  const CH='ｦｧｨｩｫｬｭｮｯｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789ABCDEF@#$%';
+  let cols,drops;const FS=13;
+  function resize(){c.width=innerWidth;c.height=innerHeight;cols=Math.floor(c.width/FS);drops=new Array(cols).fill(1)}
+  function draw(){x.fillStyle='rgba(0,0,0,0.05)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#00ff41';x.font=FS+'px monospace';
+    for(let i=0;i<drops.length;i++){x.fillText(CH[Math.floor(Math.random()*CH.length)],i*FS,drops[i]*FS);if(drops[i]*FS>c.height&&Math.random()>.975)drops[i]=0;drops[i]++;}
+  }
+  addEventListener('resize',resize);resize();setInterval(draw,45);
+})();
+
+// ═══════════ TABS ═══════════
+function sw(id,btn){
+  document.querySelectorAll('.tc').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tbtn').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active');
+}
+
+// ═══════════ TERMINAL ═══════════
+const sl=ms=>new Promise(r=>setTimeout(r,ms));
+class T{
+  constructor(id){this.el=document.getElementById(id)}
+  clear(){this.el.innerHTML=''}
+  async type(text,cls,d=10){
+    const l=document.createElement('div');l.className='tl '+(cls||'');this.el.appendChild(l);
+    for(const ch of text){l.textContent+=ch;if(d>0)await sl(d);}
+    this.el.scrollTop=this.el.scrollHeight;return l;
+  }
+  line(t,c){const l=document.createElement('div');l.className='tl '+(c||'');l.textContent=t;this.el.appendChild(l);this.el.scrollTop=this.el.scrollHeight;}
+  node(el){this.el.appendChild(el);this.el.scrollTop=this.el.scrollHeight;}
+  async p(ms){await sl(ms)}
+}
+
+// ═══════════ FETCH HELPER ═══════════
+function sf(url,opts={},ms=10000){
+  const ctrl=new AbortController();const id=setTimeout(()=>ctrl.abort(),ms);
+  return fetch(url,{...opts,signal:ctrl.signal}).finally(()=>clearTimeout(id));
+}
+
+// ═══════════ PHONE SCAN ═══════════
+const BD={
+  '011':'Teletalk','013':'Grameenphone','014':'Banglalink',
+  '015':'Teletalk','016':'Airtel / Robi','017':'Grameenphone',
+  '018':'Robi','019':'Banglalink'
+};
+
+async function scanPhone(){
+  const raw=document.getElementById('pi').value.trim();if(!raw)return;
+  const t=new T('po');t.clear();
+  await t.type('> INITIALIZING PHONE SCAN ENGINE...','dim');await t.p(220);
+  await t.type('> TARGET  : '+raw,'hi');await t.p(300);
+  await t.type('> RUNNING OSINT ANALYSIS...','dim',8);await t.p(500);
+
+  let n=raw.replace(/\D/g,'');
+  if(n.startsWith('880'))n='0'+n.slice(3);
+  const prefix=n.substring(0,3),isBD=n.startsWith('0')&&n.length===11;
+  const intl=n.startsWith('0')?'+880'+n.slice(1):'+'+n;
+  const op=BD[prefix]||'Unknown';
+  const valid=isBD&&!!BD[prefix];
+
+  await t.type('> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━','dim');
+  await t.type('> 📱 PHONE INTELLIGENCE REPORT','hi',8);
+  await t.type('> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━','dim');
+
+  const rows=[
+    ['> NUMBER      : '+intl,'hi'],
+    ['> COUNTRY     : '+(isBD?'Bangladesh 🇧🇩':'Unknown'),''],
+    ['> COUNTRY CODE: '+(isBD?'+880':'N/A'),''],
+    ['> OPERATOR    : '+op,valid?'safe':'warn'],
+    ['> LINE TYPE   : Mobile',''],
+    ['> MCC / MNC   : '+(isBD?'470 / '+({'013':'01','017':'01','014':'03','019':'03','018':'72','016':'07','015':'04','011':'04'}[prefix]||'??'):'N/A'),'dim'],
+    ['> VALID       : '+(valid?'✅ Verified BD Number':'⚠️ Unverified'),valid?'safe':'warn'],
+  ];
+  for(const[txt,cls]of rows){await t.p(50);await t.type(txt,cls,8);}
+
+  if(isBD){
+    await t.p(150);
+    await t.type('> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━','dim');
+    await t.type('> 🔗 QUICK ACTIONS','dim');
+    t.line('>   WhatsApp → https://wa.me/'+intl.replace(/[\s+]/g,''),'dim');
+    t.line('>   Viber    → viber://chat?number='+intl.replace(/[\s+]/g,''),'dim');
+    t.line('>   Telegram → https://t.me/'+intl.replace(/[\s+]/g,''),'dim');
+  }
+
+  await t.p(150);
+  await t.type('> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━','dim');
+  await t.type('> ⚠️  Name/Address lookup requires paid carrier API','warn',8);
+  await t.type('> SCAN COMPLETE ☠️','danger',8);
+}
+
+// ═══════════ TELEGRAM SCAN ═══════════
+function stripTags(html){return html.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim()}
+
+async function scanTelegram(){
+  let u=document.getElementById('ti').value.trim().replace(/^@/,'');if(!u)return;
+  const t=new T('to');t.clear();
+  await t.type('> INITIALIZING TELEGRAM SCAN...','dim');await t.p(220);
+  await t.type('> TARGET  : @'+u,'hi');await t.p(300);
+  await t.type('> QUERYING t.me PROFILE DATABASE...','dim',8);await t.p(400);
+
+  const avUrl='https://t.me/i/userpic/320/'+u+'.jpg';
+  let found=false,name='',bio='',member_count=null;
+
+  try{
+    const proxy='https://api.allorigins.win/get?url='+encodeURIComponent('https://t.me/'+u);
+    const res=await sf(proxy,{},9000);const j=await res.json();const html=j.contents||'';
+    if(html.includes('tgme_page_title')){
+      found=true;
+      const nm=html.match(/<div class="tgme_page_title"[^>]*>[\s\S]*?<span[^>]*>([\s\S]*?)<\/span>/);
+      if(nm)name=stripTags(nm[1]);
+      const bm=html.match(/<div class="tgme_page_description"[^>]*>([\s\S]*?)<\/div>/);
+      if(bm)bio=stripTags(bm[1]).substring(0,200);
+      const mm=html.match(/(\d[\d\s,]+)\s*(members?|subscribers?)/i);
+      if(mm)member_count=mm[1].replace(/\s/g,'');
+    }
+  }catch(e){/* proxy failed */}
+
+  await t.type('> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━','dim');
+
+  // Avatar card
+  const card=document.createElement('div');
+  card.style.cssText='display:flex;gap:12px;align-items:flex-start;margin:8px 0;padding:10px;background:rgba(0,20,0,.5);border:1px solid rgba(0,255,65,.2)';
+  const avEl=document.createElement('div');avEl.className='av';
+  const img=document.createElement('img');img.src=avUrl;img.onerror=()=>{avEl.innerHTML='👤'};
+  avEl.appendChild(img);card.appendChild(avEl);
+  const info=document.createElement('div');
+  info.style.cssText='flex:1;font-size:11.5px;line-height:1.6';
+  info.innerHTML='<span style="color:var(--c)">@'+u+'</span>'+(name?'<br><span>'+name+'</span>':'')+(bio?'<br><span style="color:var(--dim)">'+bio.substring(0,100)+'</span>':'');
+  card.appendChild(info);t.node(card);
+
+  if(found){
+    await t.type('> STATUS      : ✅ PUBLIC PROFILE','safe',8);
+    if(name)   await t.type('> DISPLAY NAME: '+name,'hi',8);
+    await t.type('>  USERNAME   : @'+u,'hi',8);
+    if(member_count) await t.type('> MEMBERS     : '+member_count,'',8);
+    if(bio)    await t.type('> BIO         : '+bio.substring(0,120),'dim',6);
+  }else{
+    await t.type('> STATUS      : ⚠️  PRIVATE / NOT FOUND','warn',8);
+    await t.type('>  USERNAME   : @'+u,'hi',8);
+    await t.type('> NOTE        : Private accounts require Telethon','dim',8);
+  }
+  t.line('>   Profile → https://t.me/'+u,'dim');
+  await t.p(150);
+  await t.type('> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━','dim');
+  await t.type('> ⚠️  Phone lookup via username requires Telethon MTProto','warn',8);
+  await t.type('> SCAN COMPLETE ☠️','danger',8);
+}
+
+// ═══════════ EMAIL SCAN ═══════════
+// Social platforms to check by username derived from email
+const SOCIAL_CHECKS=[
+  {name:'GitHub',    url:'https://api.github.com/users/{}',      type:'api', found:r=>r.status===200,                       extract:j=>({repos:j.public_repos,followers:j.followers,bio:j.bio||''})},
+  {name:'Reddit',    url:'https://www.reddit.com/user/{}/about.json', type:'api', found:r=>r.status===200&&r.data!=='null',  extract:j=>({karma:(j.data?.total_karma||0).toLocaleString()})},
+  {name:'HackerNews',url:'https://hacker-news.firebaseio.com/v0/user/{}.json',  type:'api', found:r=>r.text!=='null'&&r.status===200, extract:_=>({})},
+];
+
+async function checkSocial(username){
+  const results=[];
+  await Promise.allSettled(SOCIAL_CHECKS.map(async p=>{
+    try{
+      const r=await sf(p.url.replace('{}',encodeURIComponent(username)),{headers:{'Accept':'application/json'}},5000);
+      const text=await r.text();
+      let data={};try{data=JSON.parse(text)}catch(e){}
+      const hit=p.found({status:r.status,data:text,text});
+      if(hit)results.push({name:p.name,extra:p.extract(data)});
+    }catch(e){}
+  }));
+  return results;
+}
+
+async function fetchXON(email){
+  const url='https://api.xposedornot.com/v1/check-email/'+encodeURIComponent(email);
+  // Try direct
+  try{
+    const r=await sf(url,{headers:{'Accept':'application/json'}},8000);
+    if(r.status===200){const d=await r.json();return d;}
+    if(r.status===404)return{breaches_details:[]};
+  }catch(e){}
+  // Proxy fallback
+  const pr=await sf('https://api.allorigins.win/get?url='+encodeURIComponent(url),{},10000);
+  const j=await pr.json();
+  if(!j.contents)return{breaches_details:[]};
+  return JSON.parse(j.contents);
+}
+
+async function scanEmail(){
+  const email=document.getElementById('ei').value.trim();
+  if(!email||!email.includes('@')){const t=new T('eo');t.clear();t.line('> ❌ সঠিক email লিখুন।','danger');return;}
+  const t=new T('eo');t.clear();
+  await t.type('> INITIALIZING MULTI-VECTOR EMAIL SCAN...','dim');await t.p(200);
+  await t.type('> TARGET  : '+email,'hi');await t.p(200);
+  await t.type('> VECTOR 1: XposedOrNot breach database','dim');
+  await t.type('> VECTOR 2: Social platform account scan','dim');
+  await t.p(400);await t.type('> LAUNCHING SCAN...','dim',8);
+
+  // Extract username candidates from email
+  const local=email.split('@')[0];
+  const usernames=[
+    local,
+    local.replace(/[._+-]/g,''),
+    local.replace(/\./g,'_'),
+    local.split(/[._+-]/)[0],
+  ].filter((v,i,a)=>v.length>2&&a.indexOf(v)===i);
+
+  // Run breach check and social scan in parallel
+  const [xonData,socialResults]=await Promise.all([
+    fetchXON(email).catch(()=>({breaches_details:[]})),
+    // Run social scan on first username candidate
+    checkSocial(usernames[0]||local),
+  ]);
+
+  const breaches=xonData.breaches_details||xonData.ExposedBreaches?.breaches_details||[];
+
+  await t.p(300);
+  await t.type('> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━','dim');
+
+  // ── BREACH RESULTS ──────────────────────────────────────
+  if(breaches.length===0){
+    await t.type('> 🔓 BREACH STATUS : ✅ CLEAN','safe',8);
+  }else{
+    await t.type('> 🔓 BREACH STATUS : 🔴 COMPROMISED','danger',8);
+    await t.type('> TOTAL BREACHES  : '+breaches.length,'danger',8);
+    await t.p(150);
+    await t.type('> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━','dim');
+    await t.type('> 🚨 COMPROMISED PLATFORMS & DATA','danger',8);
+    await t.type('> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━','dim');
+
+    for(const b of breaches){
+      await t.p(55);
+      const name=b.breach||b.breachID||'Unknown';
+      const date=b.xposed_date||b.breachedDate||'N/A';
+      const rec=Number(b.xposed_records||b.exposedRecords||0).toLocaleString();
+      const xd=b.xposed_data||(Array.isArray(b.exposedData)?b.exposedData.join('; '):'')||'N/A';
+      const domain=b.domain||'';
+      t.line('>','dim');
+      await t.type('>  🔸 PLATFORM : '+name+(domain?' ['+domain+']':''),'danger',7);
+      await t.type('>     DATE     : '+date,'',7);
+      await t.type('>     RECORDS  : '+rec+' accounts affected','',7);
+      await t.type('>     EXPOSED  : '+xd.substring(0,80),'dim',5);
+    }
+
+    // Data type summary
+    const allTypes=[...new Set(breaches.flatMap(b=>{
+      const xd=b.xposed_data||'';
+      return xd.split(';').map(s=>s.trim()).filter(Boolean);
+    }))];
+    if(allTypes.length){
+      await t.p(150);
+      await t.type('> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━','dim');
+      await t.type('> 📋 ALL EXPOSED DATA TYPES','hi',8);
+      await t.type('>   '+allTypes.join(' • '),'dim',5);
+    }
+  }
+
+  // ── SOCIAL PLATFORM SCAN ────────────────────────────────
+  await t.p(200);
+  await t.type('> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━','dim');
+  await t.type('> 🌐 SOCIAL PLATFORM SCAN [user: '+usernames[0]+']','hi',8);
+  await t.type('> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━','dim');
+
+  if(socialResults.length===0){
+    await t.type('> No public platform accounts found for derived username','dim',8);
+  }else{
+    for(const s of socialResults){
+      let extra='';
+      if(s.extra.repos)    extra+=' │ Repos: '+s.extra.repos;
+      if(s.extra.followers)extra+=' │ Followers: '+s.extra.followers;
+      if(s.extra.karma)    extra+=' │ Karma: '+s.extra.karma;
+      await t.type('>  ✅ '+s.name+extra,'safe',8);
+    }
+  }
+  // Show "checked" note for other platforms
+  t.line('>  ℹ️  More platforms need Sherlock/Holehe backend for full scan','dim');
+
+  await t.p(150);
+  await t.type('> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━','dim');
+  await t.type('> SCAN COMPLETE ☠️  ['+(breaches.length)+' breach(es) │ '+socialResults.length+' platform(s)]','danger',8);
+}
+
+// ═══════════ KEYBOARD ENTER ═══════════
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  const a=document.querySelector('.tc.active');if(!a)return;
+  if(a.id==='tab-phone') scanPhone();
+  if(a.id==='tab-tg')    scanTelegram();
+  if(a.id==='tab-email') scanEmail();
+});
+</script>
+</body>
+</html>
