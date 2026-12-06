@@ -31,7 +31,7 @@ const PUBLIC_URL = resolvePublicUrl();
 
 const CHANNEL_1 = { username: '@mafia_cyber_world', url: 'https://t.me/mafia_cyber_world', label: '🌐 Official Channel' };
 const CHANNEL_2 = { username: '@FXA_DARKBackup',   url: 'https://t.me/FXA_DARKBackup',   label: '💾 Backup Channel'   };
-const APPS_LINK  = process.env.APPS_LINK || 'https://t.me/mafia_cyber_world';
+const APPS_LINK  = process.env.APPS_LINK || 'https://transcendent-banoffee-d1b46d.netlify.app';
 
 const bot      = new TelegramBot(TOKEN, { polling: true });
 const sessions = new Map();
